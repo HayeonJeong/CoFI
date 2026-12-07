@@ -5,21 +5,21 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Counterfactual First-Success Injection for Text-to-Image Diffusion RL</title>
-  <meta name="description" content="When every sampled image misses a requirement, group-relative RL learns nothing about it. CoFI finds a first success with the model's own weights by steering away from a counterfactual partner prompt.">
+  <meta name="description" content="When every sampled image misses a requirement, group-relative RL gets no learning signal for it. CoFI finds a first success with the model's own weights by steering away from a counterfactual partner prompt.">
   <meta name="keywords" content="text-to-image, diffusion models, reinforcement learning, DiffusionNFT, contrastive guidance, text-image alignment">
   <meta name="author" content="Hayeon Jeong, Jong-Seok Lee, Cho-Jui Hsieh">
   <link rel="canonical" href="https://hayeonjeong.github.io/CoFI/">
 
   <meta property="og:type" content="article">
   <meta property="og:title" content="Counterfactual First-Success Injection for Text-to-Image Diffusion RL">
-  <meta property="og:description" content="When every sampled image misses a requirement, group-relative RL learns nothing about it. CoFI supplies the first success.">
+  <meta property="og:description" content="When every sampled image misses a requirement, group-relative RL gets no learning signal for it. CoFI supplies the first success.">
   <meta property="og:url" content="https://hayeonjeong.github.io/CoFI/">
   <meta property="og:image" content="https://hayeonjeong.github.io/CoFI/static/images/social_preview.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Counterfactual First-Success Injection for Text-to-Image Diffusion RL">
-  <meta name="twitter:description" content="When every sampled image misses a requirement, group-relative RL learns nothing about it. CoFI supplies the first success.">
+  <meta name="twitter:description" content="When every sampled image misses a requirement, group-relative RL gets no learning signal for it. CoFI supplies the first success.">
   <meta name="twitter:image" content="https://hayeonjeong.github.io/CoFI/static/images/social_preview.jpg">
 
   <meta name="citation_title" content="Counterfactual First-Success Injection for Text-to-Image Diffusion RL">
@@ -120,10 +120,11 @@
           Each pair tests the requirement in its header; the left image enlarges the box in the right one.
           <span class="tok-fail">Red frame</span>: fails the requirement. <span class="tok-pass">Blue frame</span>: satisfies it.
           Both models sample from the prompt alone, without guidance.
+          Blue tags: held-out prompts; orange: GenEval.
         </p>
 
         <div class="tldr">
-          <strong>TL;DR</strong> Group-relative RL learns nothing about a requirement that <strong>every sampled image misses</strong>.
+          <strong>TL;DR</strong> Group-relative RL gets no learning signal for a requirement that <strong>every sampled image misses</strong>.
           CoFI finds a first success with the model's own weights, by steering sampling away from a
           <strong>counterfactual partner prompt</strong>, and injects it into the training group.
           After training, the model satisfies more of these requirements <strong>from the prompt alone</strong>.
@@ -162,7 +163,7 @@
   <section class="claim-section">
     <div class="container is-max-desktop">
       <div class="kicker">The problem &middot; Zero-success groups</div>
-      <h2 class="claim">If every image misses a requirement, RL learns nothing about it.</h2>
+      <h2 class="claim">If every image in a group misses a requirement, group-relative RL gets no learning signal for it.</h2>
       <div class="claim-body">
         <p>
           Group-relative RL draws a group of images for one prompt and moves the model toward the images that score above the group mean.
@@ -171,7 +172,6 @@
           We call this a <strong>zero-success group</strong>.
         </p>
         <p>
-          On long prompts, this happens often.
           For 1,138 long prompts, all four base-model images miss <strong>16.1%</strong> of the requirements, and <strong>52.3%</strong> of the text requirements.
           Training does not fix them: under DiffusionNFT, for requirements that start with no satisfying image out of 24,
           the share of satisfying images rises only from 0% to <strong>4%</strong> by the fifth draw, and <strong>60%</strong> of them are still at zero.
@@ -192,16 +192,16 @@
   <section class="claim-section">
     <div class="container is-max-desktop">
       <div class="kicker">Observation &middot; Counterfactual partner</div>
-      <h2 class="claim">The model can already draw it when steered away from a counterfactual partner.</h2>
+      <h2 class="claim">The model can already draw many of these requirements when steered away from a counterfactual partner.</h2>
       <div class="claim-body">
         <p>
           A <strong>counterfactual partner</strong> is the prompt with only the failed requirement changed, for example
           <span class="tok-pass">slicked-back</span> hair becomes <span class="tok-fail">wavy</span> hair.
           A language model writes it by swapping an attribute or an object, reversing a relation, or changing a count.
-          Using the partner as the negative prompt (contrastive guidance) cancels much of the content the two prompts share,
+          Using the partner as the negative prompt (contrastive guidance) can cancel much of the content the two prompts share,
           so sampling is pushed mainly toward the failed requirement.
         </p>
-        <p>On 200 held-out requirements that the base model never satisfies, with the same base weights and one image each:</p>
+        <p>On 200 held-out requirements that four base-model images all missed, with the same base weights (share of images that satisfy the requirement, four images per requirement):</p>
       </div>
       <div class="stat-row">
         <div class="stat is-reference"><div class="value">5.9%</div><div class="label">No guidance</div></div>
@@ -219,7 +219,7 @@
   <section class="claim-section">
     <div class="container is-max-desktop">
       <div class="kicker">Method &middot; CoFI</div>
-      <h2 class="claim">CoFI injects verified first successes into the group, then makes them count.</h2>
+      <h2 class="claim">CoFI injects verified first successes into the group, with full credit and replay.</h2>
       <div class="claim-body">
         <p>
           When a training group is zero-success, CoFI draws <strong>K = 8</strong> extra candidates from the current policy with contrastive guidance,
@@ -231,7 +231,7 @@
       <div class="rule-cards">
         <div class="rule-card">
           <div class="rule-name">Inject</div>
-          <p>Verified candidates replace failed images. The group keeps its size and its reward.</p>
+          <p>Verified candidates replace failed images. The group keeps its size and the same reward definition.</p>
         </div>
         <div class="rule-card">
           <div class="rule-name">Full credit</div>
@@ -250,7 +250,7 @@
         <div class="figure-block"><img src="static/images/panel3_injection.jpg" alt="Two verified candidates replace two failed images in the group, so slicked back now gives an advantage."></div>
         <div class="figure-block"><img src="static/images/panel3_later.jpg" alt="A later training group of the same prompt, where many unguided images now satisfy slicked back."></div>
       </div>
-      <p class="figure-caption">Left: two verified candidates replace failed images, so the requirement now carries a signal. Right: a later group of the same prompt in training.</p>
+      <p class="figure-caption">Two verified candidates replace failed images, so the requirement now carries a signal. Later in training, the policy satisfies it on its own in many images.</p>
     </div>
   </section>
 
@@ -262,7 +262,7 @@
       <div class="big-number">
         <span class="from">39.8%</span><span class="arrow">&rarr;</span><span class="to">43.9%</span>
       </div>
-      <p class="big-number-label">Held-out pass@1, DiffusionNFT &rarr; CoFI: images that satisfy a requirement the base model never satisfied</p>
+      <p class="big-number-label">Held-out pass@1, DiffusionNFT &rarr; CoFI: share of images that satisfy a requirement that four base-model images all missed</p>
       <div class="claim-body">
         <p>
           We train on 996 zero-success requirements and test on 200 held-out ones whose prompts never appear in training.
@@ -297,7 +297,7 @@
       <p class="figure-caption" style="text-align: left;">
         Held-out metrics in %. Pass@1: images that satisfy the requirement. Pass@4: requirements satisfied by at least one of four images.
         Keep: questions the base model already passes that the image still passes. All-Q: all questions of the prompt that the image passes.
-        Trained models sample with one network pass per step; CFG needs two. Highlighted: best among trained models.
+        Trained models sample with one network pass per step; CFG needs two. Blue: best among trained models.
       </p>
       <div class="figure-block" style="margin-top: 2.5rem;">
         <img src="static/images/examples_benchmarks.jpg" alt="Four more image pairs from DPG-Bench and Arena-T2I Hard prompts. DiffusionNFT misses a skateboard, four footballs, a wolf tail, and an elephant head; CoFI draws each of them.">
