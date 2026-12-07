@@ -268,6 +268,15 @@
   color: var(--dominant);
 }
 
+/* Same hues as the prompt highlights in the method figures, darkened for text. */
+.tok-req {
+  color: #865d27;
+}
+
+.tok-partner {
+  color: #5f4796;
+}
+
 .big-number {
   display: flex;
   align-items: baseline;
