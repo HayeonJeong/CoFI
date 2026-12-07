@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Counterfactual First-Success Injection for Text-to-Image Diffusion RL</title>
+  <meta name="description" content="When every sampled image misses a requirement, group-relative RL learns nothing about it. CoFI finds a first success with the model's own weights by steering away from a counterfactual partner prompt.">
+  <meta name="keywords" content="text-to-image, diffusion models, reinforcement learning, DiffusionNFT, contrastive guidance, text-image alignment">
+  <meta name="author" content="Hayeon Jeong, Jong-Seok Lee, Cho-Jui Hsieh">
+  <link rel="canonical" href="https://hayeonjeong.github.io/CoFI/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Counterfactual First-Success Injection for Text-to-Image Diffusion RL">
+  <meta property="og:description" content="When every sampled image misses a requirement, group-relative RL learns nothing about it. CoFI supplies the first success.">
+  <meta property="og:url" content="https://hayeonjeong.github.io/CoFI/">
+  <meta property="og:image" content="https://hayeonjeong.github.io/CoFI/static/images/social_preview.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Counterfactual First-Success Injection for Text-to-Image Diffusion RL">
+  <meta name="twitter:description" content="When every sampled image misses a requirement, group-relative RL learns nothing about it. CoFI supplies the first success.">
+  <meta name="twitter:image" content="https://hayeonjeong.github.io/CoFI/static/images/social_preview.jpg">
+
+  <meta name="citation_title" content="Counterfactual First-Success Injection for Text-to-Image Diffusion RL">
+  <meta name="citation_author" content="Jeong, Hayeon">
+  <meta name="citation_author" content="Lee, Jong-Seok">
+  <meta name="citation_author" content="Hsieh, Cho-Jui">
+  <meta name="citation_publication_date" content="2026">
+  <meta name="citation_arxiv_id" content="2612.05897">
+
+  <link rel="icon" type="image/png" href="static/images/favicon.png">
+  <link rel="apple-touch-icon" href="static/images/apple-touch-icon.png">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  <link rel="stylesheet" href="static/css/page.css">
+
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "headline": "Counterfactual First-Success Injection for Text-to-Image Diffusion RL",
+    "author": [
+      {"@type": "Person", "name": "Hayeon Jeong", "affiliation": {"@type": "Organization", "name": "Yonsei University"}},
+      {"@type": "Person", "name": "Jong-Seok Lee", "affiliation": {"@type": "Organization", "name": "Yonsei University"}},
+      {"@type": "Person", "name": "Cho-Jui Hsieh", "affiliation": {"@type": "Organization", "name": "University of California, Los Angeles"}}
+    ],
+    "datePublished": "2026-12-03",
+    "url": "https://hayeonjeong.github.io/CoFI/",
+    "image": "https://hayeonjeong.github.io/CoFI/static/images/social_preview.jpg",
+    "sameAs": "https://arxiv.org/abs/2612.05897"
+  }
+  </script>
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+
+  <!-- Title, authors, links -->
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">Counterfactual First-Success Injection<br>for Text-to-Image Diffusion RL</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://hayeonjeong.github.io/" target="_blank">Hayeon Jeong</a><sup>1</sup>,</span>
+              <span class="author-block"><a href="https://mcml.yonsei.ac.kr/professor" target="_blank">Jong-Seok Lee</a><sup>1*</sup>,</span>
+              <span class="author-block"><a href="https://web.cs.ucla.edu/~chohsieh/" target="_blank">Cho-Jui Hsieh</a><sup>2*</sup></span>
+            </div>
+            <div class="affiliation">
+              <sup>1</sup>Yonsei University &nbsp;&nbsp; <sup>2</sup>University of California, Los Angeles<br>
+              <small><sup>*</sup>Corresponding authors</small>
+            </div>
+            <div class="venue-row">
+              <span class="publication-venue">arXiv 2026</span>
+            </div>
+            <div class="publication-links" style="margin-top: 1.5rem;">
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2612.05897" target="_blank" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="ai ai-arxiv"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="#BibTeX" class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon"><i class="fas fa-quote-right"></i></span>
+                  <span>BibTeX</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Teaser -->
+  <section class="hero teaser">
+    <div class="container is-max-desktop">
+      <div class="hero-body">
+        <div class="prompt-line">Same prompt, same seed. CoFI draws what DiffusionNFT misses.</div>
+        <div class="image-row">
+          <img src="static/images/examples_heldout.jpg" alt="Four image pairs at the same seed. DiffusionNFT (top) misses a canoe, the word NOVEL, a rat on the shoulder, and a frisbee above a truck. CoFI (bottom) draws each of them.">
+        </div>
+        <p class="figure-caption">
+          Each pair tests the requirement in its header; the left image enlarges the box in the right one.
+          <span class="tok-fail">Red frame</span>: fails the requirement. <span class="tok-pass">Blue frame</span>: satisfies it.
+          Both models sample from the prompt alone, without guidance.
+        </p>
+
+        <div class="tldr">
+          <strong>TL;DR</strong> Group-relative RL learns nothing about a requirement that <strong>every sampled image misses</strong>.
+          CoFI finds a first success with the model's own weights, by steering sampling away from a
+          <strong>counterfactual partner prompt</strong>, and injects it into the training group.
+          After training, the model satisfies more of these requirements <strong>from the prompt alone</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Abstract -->
+  <section class="section hero is-light">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered has-text-centered">
+        <div class="column is-four-fifths">
+          <h2 class="title is-3">Abstract</h2>
+          <div class="content has-text-justified">
+            <p>
+              Group-relative reinforcement learning (RL) has been widely used to post-train text-to-image models.
+              These methods sample multiple images for one prompt and learn from differences in their rewards.
+              For text-image alignment, the reward often comes from a vision-language model (VLM) judge that checks each requirement of the prompt.
+              However, when no image satisfies a requirement, that requirement provides no learning signal, and the model rarely produces a first satisfying image on its own.
+              We observe that the model itself can satisfy many such requirements when it samples with guidance whose negative prompt is a counterfactual partner that differs from the prompt only in the failed requirement.
+              We therefore propose Counterfactual First-Success Injection (CoFI).
+              When no image satisfies a requirement, CoFI generates additional images using the partner as the negative prompt and injects only those that satisfy the requirement into the group.
+              CoFI trains on these images with DiffusionNFT, replaying them when the same failure recurs and giving full credit to images that satisfy every requirement.
+              From the prompt alone and without guidance, the trained model satisfies held-out requirements of this kind on 43.9% of images, compared with 39.8% for DiffusionNFT.
+              Its images also satisfy more of the prompt's requirements, with similar image quality.
+              It outscores DiffusionNFT on GenEval, DPG-Bench and Arena-T2I Hard, whose prompts it never trained on.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problem -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">The problem &middot; Zero-success groups</div>
+      <h2 class="claim">If every image misses a requirement, RL learns nothing about it.</h2>
+      <div class="claim-body">
+        <p>
+          Group-relative RL draws a group of images for one prompt and moves the model toward the images that score above the group mean.
+          With a VLM judge, each requirement of the prompt becomes a yes/no question.
+          When all 24 images in a group miss the same requirement, that question adds the same zero to every reward and drops out of the update.
+          We call this a <strong>zero-success group</strong>.
+        </p>
+        <p>
+          On long prompts, this happens often.
+          For 1,138 long prompts, all four base-model images miss <strong>16.1%</strong> of the requirements, and <strong>52.3%</strong> of the text requirements.
+          Training does not fix them: under DiffusionNFT, for requirements that start with no satisfying image out of 24,
+          the share of satisfying images rises only from 0% to <strong>4%</strong> by the fifth draw, and <strong>60%</strong> of them are still at zero.
+        </p>
+      </div>
+      <div class="figure-block">
+        <img src="static/images/panel1_zero_success.jpg" alt="A long prompt asking for slicked-back hair, 24 generated images, and a requirement tree. No image satisfies slicked back (0 of 24), so it gives no advantage.">
+        <p class="figure-caption">No image satisfies <em>slicked back</em> (0/24), so this requirement adds no learning signal.</p>
+      </div>
+      <div class="figure-block" style="max-width: 460px; margin-top: 2rem;">
+        <img src="static/images/zero_success_draws.png" alt="Share of satisfying images over five draws under DiffusionNFT. Requirements with 4 or more satisfying images rise 15 points; those with zero rise only 4 points.">
+        <p class="figure-caption">Share of satisfying images over five draws under DiffusionNFT, grouped by how many of 24 images satisfied the requirement at the first draw.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Observation -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Observation &middot; Counterfactual partner</div>
+      <h2 class="claim">The model can already draw it when steered away from a counterfactual partner.</h2>
+      <div class="claim-body">
+        <p>
+          A <strong>counterfactual partner</strong> is the prompt with only the failed requirement changed, for example
+          <span class="tok-pass">slicked-back</span> hair becomes <span class="tok-fail">wavy</span> hair.
+          A language model writes it by swapping an attribute or an object, reversing a relation, or changing a count.
+          Using the partner as the negative prompt (contrastive guidance) cancels much of the content the two prompts share,
+          so sampling is pushed mainly toward the failed requirement.
+        </p>
+        <p>On 200 held-out requirements that the base model never satisfies, with the same base weights and one image each:</p>
+      </div>
+      <div class="stat-row">
+        <div class="stat is-reference"><div class="value">5.9%</div><div class="label">No guidance</div></div>
+        <div class="stat is-reference"><div class="value">36.2%</div><div class="label">Classifier-free guidance</div></div>
+        <div class="stat"><div class="value tok-pass">45.6%</div><div class="label">Contrastive guidance with the partner</div></div>
+      </div>
+      <div class="figure-block">
+        <img src="static/images/panel2_guided.jpg" alt="The prompt with slicked-back hair and its partner with wavy hair feed contrastive guidance on the policy, which produces two images with slicked-back hair.">
+        <p class="figure-caption">Guidance away from the partner gives two images that satisfy <em>slicked back</em>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Method -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Method &middot; CoFI</div>
+      <h2 class="claim">CoFI injects verified first successes into the group, then makes them count.</h2>
+      <div class="claim-body">
+        <p>
+          When a training group is zero-success, CoFI draws <strong>K = 8</strong> extra candidates from the current policy with contrastive guidance,
+          keeps those the judge verifies, and swaps them in for failed images. The DiffusionNFT loss stays the same.
+          Guidance only draws the candidates: the loss uses the unguided velocity, so the model learns their content rather than the guidance,
+          and at test time it samples from the prompt alone.
+        </p>
+      </div>
+      <div class="rule-cards">
+        <div class="rule-card">
+          <div class="rule-name">Inject</div>
+          <p>Verified candidates replace failed images. The group keeps its size and its reward.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-name">Full credit</div>
+          <p>An injected image that also passes every question the base model already passes is trained as a fully positive sample.</p>
+        </div>
+        <div class="rule-card">
+          <div class="rule-name">Replay</div>
+          <p>The latest four successes per requirement are stored and reused when the requirement is zero-success again and no candidate passes.</p>
+        </div>
+      </div>
+      <div class="figure-block" style="max-width: 760px;">
+        <img src="static/images/method.png" alt="One CoFI training step: unguided sampling, judge, zero-success check, guided candidates, verification, injection into the group with a replay buffer, and the DiffusionNFT update with full credit.">
+        <p class="figure-caption">One training step of CoFI.</p>
+      </div>
+      <div class="two-up" style="margin-top: 2.5rem; align-items: start;">
+        <div class="figure-block"><img src="static/images/panel3_injection.jpg" alt="Two verified candidates replace two failed images in the group, so slicked back now gives an advantage."></div>
+        <div class="figure-block"><img src="static/images/panel3_later.jpg" alt="A later training group of the same prompt, where many unguided images now satisfy slicked back."></div>
+      </div>
+      <p class="figure-caption">Left: two verified candidates replace failed images, so the requirement now carries a signal. Right: a later group of the same prompt in training.</p>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section class="claim-section">
+    <div class="container is-max-desktop">
+      <div class="kicker">Results &middot; Stable Diffusion 3.5 Medium</div>
+      <h2 class="claim">The trained model satisfies more held-out requirements, from the prompt alone.</h2>
+      <div class="big-number">
+        <span class="from">39.8%</span><span class="arrow">&rarr;</span><span class="to">43.9%</span>
+      </div>
+      <p class="big-number-label">Held-out pass@1, DiffusionNFT &rarr; CoFI: images that satisfy a requirement the base model never satisfied</p>
+      <div class="claim-body">
+        <p>
+          We train on 996 zero-success requirements and test on 200 held-out ones whose prompts never appear in training.
+          Sampling without the partner or guidance, CoFI also passes more of all questions per prompt (77.3% vs. 74.9%)
+          while keeping the questions it already passed (95.7% vs. 95.2%), and scores higher on GenEval, DPG-Bench and Arena-T2I Hard,
+          at 1.09&times; the cost of DiffusionNFT. A second judge, Gemini-3-flash-preview, also ranks CoFI above DiffusionNFT on every held-out metric.
+        </p>
+      </div>
+      <div class="table-wrap">
+        <table class="results-table">
+          <thead>
+            <tr class="group">
+              <th></th>
+              <th colspan="4">Held-out prompts</th>
+              <th colspan="3">Public benchmarks</th>
+            </tr>
+            <tr>
+              <th>Model</th>
+              <th>Pass@1</th><th>Pass@4</th><th>Keep</th><th>All-Q</th>
+              <th>GenEval</th><th>DPG-Bench</th><th>Arena-T2I Hard</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="reference"><td>Base, no guidance</td><td>5.9</td><td>19.5</td><td>80.5</td><td>51.7</td><td>0.276</td><td>64.8</td><td>0.201</td></tr>
+            <tr class="reference"><td>Base + CFG</td><td>36.2</td><td>60.0</td><td>93.4</td><td>72.9</td><td>0.669</td><td>83.7</td><td>0.346</td></tr>
+            <tr class="divider"><td>DiffusionNFT</td><td>39.8</td><td>65.5</td><td>95.2</td><td>74.9</td><td>0.611</td><td>81.9</td><td>0.345</td></tr>
+            <tr><td>DiffusionNFT + injection</td><td>40.6</td><td>65.5</td><td class="best">95.9</td><td>75.5</td><td>0.627</td><td>82.5</td><td>0.364</td></tr>
+            <tr class="ours"><td>CoFI (ours)</td><td class="best">43.9</td><td class="best">71.0</td><td>95.7</td><td class="best">77.3</td><td class="best">0.638</td><td class="best">83.5</td><td class="best">0.386</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figure-caption" style="text-align: left;">
+        Held-out metrics in %. Pass@1: images that satisfy the requirement. Pass@4: requirements satisfied by at least one of four images.
+        Keep: questions the base model already passes that the image still passes. All-Q: all questions of the prompt that the image passes.
+        Trained models sample with one network pass per step; CFG needs two. Highlighted: best among trained models.
+      </p>
+      <div class="figure-block" style="margin-top: 2.5rem;">
+        <img src="static/images/examples_benchmarks.jpg" alt="Four more image pairs from DPG-Bench and Arena-T2I Hard prompts. DiffusionNFT misses a skateboard, four footballs, a wolf tail, and an elephant head; CoFI draws each of them.">
+        <p class="figure-caption">On public benchmark prompts never seen in training: DPG-Bench (green tags) and Arena-T2I Hard (purple tags).</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- BibTeX -->
+  <section class="section" id="BibTeX">
+    <div class="container is-max-desktop content">
+      <div class="bibtex-header">
+        <h2 class="title">BibTeX</h2>
+        <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+          <i class="fas fa-copy"></i>
+          <span class="copy-text">Copy</span>
+        </button>
+      </div>
+      <pre id="bibtex-code"><code>@article{jeong2026counterfactual,
+  title={Counterfactual First-Success Injection for Text-to-Image Diffusion RL},
+  author={Jeong, Hayeon and Lee, Jong-Seok and Hsieh, Cho-Jui},
+  journal={arXiv preprint arXiv:2612.05897},
+  year={2026}
+}</code></pre>
+    </div>
+  </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="columns is-centered">
+        <div class="column is-8">
+          <div class="content has-text-centered">
+            <p>
+              This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a>,
+              adapted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+              It is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</body>
+</html>
